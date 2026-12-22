@@ -2,7 +2,7 @@
 
 #include <string>
 
-enum class Type {
+enum class TokenType {
     Number,
     Identifier,
     Plus,
@@ -19,8 +19,8 @@ enum class Type {
 };
 
 struct Token {
-    Type type;
+    TokenType type;
     std::string text;
     double value;
-    int position;
+    size_t position;
 };
