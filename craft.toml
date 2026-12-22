@@ -1,0 +1,10 @@
+[project]
+name = "exp_calc"
+version = "0.1.0"
+language = "cpp"
+cpp_standard = 17
+
+[build]
+type = "executable"
+include_dirs = ["include"]
+source_dirs = ["src"]
