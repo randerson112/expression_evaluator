@@ -2,7 +2,7 @@
 name = "exp_calc"
 version = "0.1.0"
 language = "cpp"
-cpp_standard = 17
+cpp_standard = 20
 
 [build]
 type = "executable"
