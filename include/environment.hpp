@@ -15,6 +15,7 @@ public:
     std::optional<double> get(std::string identifier);
     void set(std::string identifier, double value);
     bool has(std::string identifier);
+    bool isConstant(std::string identifier);
     VarsList vars();
 
 private:

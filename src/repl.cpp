@@ -5,6 +5,8 @@
 
 #include "error.hpp"
 #include "lexer.hpp"
+#include "parser.hpp"
+#include "evaluator.hpp"
 
 void runRepl(Environment& env) {
     while (true) {
@@ -30,9 +32,12 @@ void runRepl(Environment& env) {
 
             // Tokenize input
             Lexer lexer(input);
-            for (auto& token : lexer.tokenize()) {
-                std::cout << static_cast<int>(token.type) << ", " << token.text << ", " << token.position << "\n";
-            }
+            Parser parser(lexer.tokenize());
+            Evaluator evaluator(parser.parse(), env);
+            double result = evaluator.evaluate();
+            env.set("ans", result);
+            
+            std::cout << result << std::endl;
         } catch (const CalcError& e) {
             std::cout << e.what() << std::endl;
         }

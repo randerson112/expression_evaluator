@@ -24,6 +24,10 @@ bool Environment::has(std::string identifier) {
     return variables.contains(identifier);
 }
 
+bool Environment::isConstant(std::string identifier) {
+    return identifier == "pi" || identifier == "e";
+}
+
 VarsList Environment::vars() {
     VarsList list(variables.begin(), variables.end());
     std::sort(list.begin(), list.end());
