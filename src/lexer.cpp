@@ -53,7 +53,7 @@ bool Lexer::isAlphaNum(char c) const { return std::isalnum(static_cast<unsigned 
 Token Lexer::scanNumber() {
 
     // Number at beginning of identifier, error
-    if (isAlphaNum(peekNext()) || peekNext() == '_') {
+    if (isAlpha(peekNext()) || peekNext() == '_') {
         throw CalcError("Invalid indentifier name");
     }
 

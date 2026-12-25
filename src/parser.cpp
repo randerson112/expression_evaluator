@@ -108,10 +108,11 @@ std::unique_ptr<Node> Parser::parsePrimary() {
 
             std::vector<std::unique_ptr<Node>> args;
             if (!currentIs(TokenType::RParen)) {
-                do {
-                    args.push_back(parseExpression());
+                args.push_back(parseExpression());
+                while (currentIs(TokenType::Comma)) {
                     advance();
-                } while (prevIs(TokenType::Comma));
+                    args.push_back(parseExpression());
+                }
             }
 
             if (!currentIs(TokenType::RParen)) {
@@ -134,6 +135,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
             throw CalcError("Missing closing parentheses");
         }
         advance();
+        return std::move(expression);
     }
 
     throw CalcError("Expected expression");
