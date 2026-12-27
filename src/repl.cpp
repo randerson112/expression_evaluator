@@ -8,6 +8,37 @@
 #include "parser.hpp"
 #include "evaluator.hpp"
 
+static const char* const helpText = R"(Expression calculator
+
+Operators (highest to lowest precedence):
+  ( )            grouping and function calls
+  ^              power (right associative)
+  - +            unary minus / plus
+  * / %          multiply, divide, remainder
+  + -            add, subtract
+  =              assignment (e.g. x = 3 + 4)
+
+Variables:
+  ans            result of the last calculation
+  pi, e          constants
+
+Functions:
+  sqrt(x) abs(x) log(x) floor(x) ceil(x)
+  sin(x) cos(x) tan(x)           (radians)
+  pow(x, y)
+  min(a, b, ...) max(a, b, ...)
+
+Commands:
+  vars           list all variables
+  help           show this message
+  exit           quit
+
+Examples:
+  2 + 3 * 4
+  radius = 5
+  area = pi * radius ^ 2
+  max(1, area, 10))";
+
 void runRepl(Environment& env) {
     while (true) {
         try {
@@ -26,7 +57,7 @@ void runRepl(Environment& env) {
                 continue;
             }
             if (input == "help") {
-                std::cout << "helping" << std::endl;
+                std::cout << helpText << std::endl;
                 continue;
             }
 

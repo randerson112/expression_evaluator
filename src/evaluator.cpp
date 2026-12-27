@@ -5,6 +5,7 @@
 #include <string>
 
 #include "error.hpp"
+#include "builtin.hpp"
 
 Evaluator::Evaluator(std::unique_ptr<Node> ast, Environment& env)
     : m_ast(std::move(ast)), m_env(env) {}
@@ -110,5 +111,20 @@ double Evaluator::evaluateAssign(const AssignNode* node) {
 }
 
 double Evaluator::evaluateCall(const CallNode* node) {
-    return 0; // TODO
+    const std::string& funcName = node->function.text;
+
+    std::vector<double> args;
+    for (auto& node : node->children) {
+        args.push_back(evaluateNode(node.get()));
+    }
+
+    const Builtin* function = findBuiltin(funcName);
+    if (args.size() < function->minArgs) {
+        throw CalcError(funcName + " expects at least " + std::to_string(function->minArgs) + " args, got " + std::to_string(args.size()));
+    }
+    if (args.size() > function->maxArgs && function->maxArgs != -1) {
+        throw CalcError(funcName + " expects at most " + std::to_string(function->maxArgs) + " args, got " + std::to_string(args.size()));
+    }
+
+    return function->func(args);
 }
