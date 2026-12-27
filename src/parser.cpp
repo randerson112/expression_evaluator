@@ -116,7 +116,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
             }
 
             if (!currentIs(TokenType::RParen)) {
-                throw CalcError("Missing closing parentheses");
+                throw CalcError("Missing closing parentheses", peek().position);
             }
             advance();
 
@@ -132,13 +132,13 @@ std::unique_ptr<Node> Parser::parsePrimary() {
         advance();
         std::unique_ptr<Node> expression = parseExpression();
         if (!currentIs(TokenType::RParen)) {
-            throw CalcError("Missing closing parentheses");
+            throw CalcError("Missing closing parentheses", peek().position);
         }
         advance();
         return std::move(expression);
     }
 
-    throw CalcError("Expected expression");
+    throw CalcError("Expected expression", peek().position);
 }
 
 Token Parser::peek() const {

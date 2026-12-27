@@ -33,7 +33,7 @@ std::vector<Token> Lexer::tokenize() {
                 case ')': tokens.push_back({TokenType::RParen, ")", 0.0, m_pos - 1}); break;
                 case ',': tokens.push_back({TokenType::Comma, ",", 0.0, m_pos - 1}); break;
                 case '=': tokens.push_back({TokenType::Assign, "=", 0.0, m_pos - 1}); break;
-                default: throw CalcError("Unknown symbol");
+                default: throw CalcError("Unknown symbol", m_pos - 1);
             }
         }
     }
@@ -54,7 +54,7 @@ Token Lexer::scanNumber() {
 
     // Number at beginning of identifier, error
     if (isAlpha(peekNext()) || peekNext() == '_') {
-        throw CalcError("Invalid indentifier name");
+        throw CalcError("Invalid indentifier name", m_pos);
     }
 
     double value = 0.0;

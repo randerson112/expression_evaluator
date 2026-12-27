@@ -1,7 +1,10 @@
 #include "repl.hpp"
 
 #include <iostream>
+#include <iomanip>
 #include <string>
+#include <cstddef>
+#include <optional>
 
 #include "error.hpp"
 #include "lexer.hpp"
@@ -39,38 +42,51 @@ Examples:
   area = pi * radius ^ 2
   max(1, area, 10))";
 
+static void printError(const std::string& input, std::optional<std::size_t> pos, const std::string& message) {
+    std::cerr << "Error: " << message << "\n";
+
+    if (!pos) {
+        return;
+    }
+
+    std::cout << " " << input << "\n";
+    std::string pointer(1 + *pos, ' ');
+    pointer += '^';
+    std::cerr << pointer << "\n";
+}
+
 void runRepl(Environment& env) {
     while (true) {
+        // Get input
+        std::cout << "> ";
+        std::string input;
+        std::getline(std::cin, input);
+
+        // Meta commands
+        if (input.empty()) continue;
+        if (input == "exit") break;
+        if (input == "vars") {
+            for (auto& [key, value] : env.vars()) {
+                std::cout << key << " = " << value << "\n";
+            }
+            continue;
+        }
+        if (input == "help") {
+            std::cout << helpText << std::endl;
+            continue;
+        }
+
         try {
-            // Get input
-            std::cout << "> ";
-            std::string input;
-            std::getline(std::cin, input);
-
-            // Meta commands
-            if (input.empty()) continue;
-            if (input == "exit") break;
-            if (input == "vars") {
-                for (auto& [key, value] : env.vars()) {
-                    std::cout << key << " = " << value << "\n";
-                }
-                continue;
-            }
-            if (input == "help") {
-                std::cout << helpText << std::endl;
-                continue;
-            }
-
-            // Tokenize input
+            // Tokenize, parse, and evaluate input
             Lexer lexer(input);
             Parser parser(lexer.tokenize());
             Evaluator evaluator(parser.parse(), env);
             double result = evaluator.evaluate();
             env.set("ans", result);
             
-            std::cout << result << std::endl;
+            std::cout << std::setprecision(10) << result << std::endl;
         } catch (const CalcError& e) {
-            std::cout << e.what() << std::endl;
+            printError(input, e.position(), e.what());
         }
     }
 }

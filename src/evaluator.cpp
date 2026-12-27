@@ -45,7 +45,7 @@ double Evaluator::evaluateNumber(const NumberNode* node) {
 double Evaluator::evaluateVariable(const VariableNode* node) {
     std::optional<double> val = m_env.get(node->identifier.text);
     if (!val) {
-        throw CalcError("Undefined variable: " + node->identifier.text);
+        throw CalcError("Undefined variable: " + node->identifier.text, node->identifier.position);
     }
     return *val;
 }
@@ -60,7 +60,7 @@ double Evaluator::evaluateUnary(const UnaryNode* node) {
         return -operand;
     }
     else {
-        throw CalcError("Unknown unary operator: " + node->operation.text);
+        throw CalcError("Unknown unary operator: " + node->operation.text, node->operation.position);
     }
 }
 
@@ -80,13 +80,13 @@ double Evaluator::evaluateBinary(const BinaryNode* node) {
     }
     else if (op == "/") {
         if (right == 0.0) {
-            throw CalcError("Division by zero");
+            throw CalcError("Division by zero", node->operation.position);
         }
         return left / right;
     }
     else if (op == "%") {
         if (right == 0.0) {
-            throw CalcError("Modulo by zero");
+            throw CalcError("Modulo by zero", node->operation.position);
         }
         return std::fmod(left, right);
     }
@@ -94,7 +94,7 @@ double Evaluator::evaluateBinary(const BinaryNode* node) {
         return std::pow(left, right);
     }
     else {
-        throw CalcError("Unknown binary operator: " + op);
+        throw CalcError("Unknown binary operator: " + op, node->operation.position);
     }
 }
 
@@ -102,7 +102,7 @@ double Evaluator::evaluateAssign(const AssignNode* node) {
     const std::string& identifier = node->identifier.text;
 
     if (m_env.isConstant(identifier)) {
-        throw CalcError(identifier + " is a constant and cannot be assigned");
+        throw CalcError(identifier + " is a constant and cannot be assigned", node->identifier.position);
     }
 
     double value = evaluateNode(node->child.get());
@@ -119,11 +119,14 @@ double Evaluator::evaluateCall(const CallNode* node) {
     }
 
     const Builtin* function = findBuiltin(funcName);
+    if (!function) {
+        throw CalcError(funcName + " function is undefined", node->function.position);
+    }
     if (args.size() < function->minArgs) {
-        throw CalcError(funcName + " expects at least " + std::to_string(function->minArgs) + " args, got " + std::to_string(args.size()));
+        throw CalcError(funcName + " expects at least " + std::to_string(function->minArgs) + " args, got " + std::to_string(args.size()), node->function.position);
     }
     if (args.size() > function->maxArgs && function->maxArgs != -1) {
-        throw CalcError(funcName + " expects at most " + std::to_string(function->maxArgs) + " args, got " + std::to_string(args.size()));
+        throw CalcError(funcName + " expects at most " + std::to_string(function->maxArgs) + " args, got " + std::to_string(args.size()), node->function.position);
     }
 
     return function->func(args);
