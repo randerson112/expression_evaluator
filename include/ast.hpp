@@ -2,82 +2,50 @@
 
 #include <memory>
 #include <vector>
-#include <iostream>
+#include <utility>
 
 #include "token.hpp"
 
 struct Node {
+    Token tok;
+
     virtual ~Node() = default;
-    virtual void print() = 0;
+    Node(Token tok) : tok(tok) {}
 };
 
 struct NumberNode : Node {
-    Token value;
-
-    NumberNode(Token value) : value(value) {}
-    void print() override {
-        std::cout << value.text << "\n";
-    }
+    NumberNode(Token tok) : Node(tok) {}
 };
 
 struct VariableNode : Node {
-    Token identifier;
-
-    VariableNode(Token identifier) : identifier(identifier) {}
-    void print() override {
-        std::cout << identifier.text << "\n";
-    }
+    VariableNode(Token tok) : Node(tok) {}
 };
 
 struct UnaryNode : Node {
-    Token operation;
     std::unique_ptr<Node> child;
 
-    UnaryNode(Token operation) : operation(operation), child(nullptr) {}
-    void print() override {
-        std::cout << operation.text << "\n";
-        std::cout << "Child: ";
-        child->print();
-    }
+    explicit UnaryNode(Token tok, std::unique_ptr<Node> child)
+        : Node(tok), child(std::move(child)) {}
 };
 
 struct BinaryNode : Node {
-    Token operation;
     std::unique_ptr<Node> left;
     std::unique_ptr<Node> right;
 
-    BinaryNode(Token operation) : operation(operation), left(nullptr), right(nullptr) {}
-    void print() override {
-        std::cout << operation.text << "\n";
-        std::cout << "Left child: ";
-        left->print();
-        std::cout << "Right child: ";
-        right->print();
-    }
+    explicit BinaryNode(Token tok, std::unique_ptr<Node> left, std::unique_ptr<Node> right)
+        : Node(tok), left(std::move(left)), right(std::move(right)) {}
 };
 
 struct AssignNode : Node {
-    Token identifier;
     std::unique_ptr<Node> child;
 
-    AssignNode(Token identifier) : identifier(identifier), child(nullptr) {}
-    void print() override {
-        std::cout << identifier.text << "\n";
-        std::cout << "Child: ";
-        child->print();
-    }
+    explicit AssignNode(Token tok, std::unique_ptr<Node> child)
+        : Node(tok), child(std::move(child)) {}
 };
 
 struct CallNode : Node {
-    Token function;
     std::vector<std::unique_ptr<Node>> children;
 
-    CallNode(Token function) : function(function) {}
-    void print() override {
-        std::cout << function.text << "\n";
-        std::cout << "Children: ";
-        for (auto& arg : children) {
-            arg->print();
-        }
-    }
+    explicit CallNode(Token tok, std::vector<std::unique_ptr<Node>> children)
+        : Node(tok), children(std::move(children)) {}
 };

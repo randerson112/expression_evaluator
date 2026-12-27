@@ -12,12 +12,12 @@ class Environment {
 public:
     Environment();
 
-    std::optional<double> get(std::string identifier);
-    void set(std::string identifier, double value);
-    bool has(std::string identifier);
-    bool isConstant(std::string identifier);
-    VarsList vars();
+    std::optional<double> get(const std::string& identifier) const;
+    void set(const std::string& identifier, double value);
+    bool has(const std::string& identifier) const;
+    bool isConstant(const std::string& identifier) const;
+    VarsList vars() const;
 
 private:
-    std::unordered_map<std::string, double> variables;
+    std::unordered_map<std::string, double> m_variables;
 };

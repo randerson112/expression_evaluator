@@ -4,32 +4,32 @@
 #include <algorithm>
 
 Environment::Environment() {
-    variables["pi"] = std::numbers::pi;
-    variables["e"] = std::numbers::e;
+    m_variables["pi"] = std::numbers::pi;
+    m_variables["e"] = std::numbers::e;
 }
 
-std::optional<double> Environment::get(std::string identifier) {
-    auto it = variables.find(identifier);
-    if (it != variables.end()) {
+std::optional<double> Environment::get(const std::string& identifier) const {
+    auto it = m_variables.find(identifier);
+    if (it != m_variables.end()) {
         return it->second;
     }
     return std::nullopt;
 }
 
-void Environment::set(std::string identifier, double value) {
-    variables[identifier] = value;
+void Environment::set(const std::string& identifier, double value) {
+    m_variables[identifier] = value;
 }
 
-bool Environment::has(std::string identifier) {
-    return variables.contains(identifier);
+bool Environment::has(const std::string& identifier) const {
+    return m_variables.contains(identifier);
 }
 
-bool Environment::isConstant(std::string identifier) {
+bool Environment::isConstant(const std::string& identifier) const {
     return identifier == "pi" || identifier == "e";
 }
 
-VarsList Environment::vars() {
-    VarsList list(variables.begin(), variables.end());
+VarsList Environment::vars() const {
+    VarsList list(m_variables.begin(), m_variables.end());
     std::sort(list.begin(), list.end());
     return list;
 }

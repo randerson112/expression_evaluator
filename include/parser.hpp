@@ -32,5 +32,5 @@ private:
     bool prevIs(TokenType type) const;
 
     std::vector<Token> m_tokens;
-    size_t m_pos;
+    std::size_t m_pos;
 };

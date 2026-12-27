@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <string>
+#include <cstddef>
 
 #include "token.hpp"
 #include "error.hpp"
@@ -14,7 +15,7 @@ public:
 
 private:
     std::string m_src;
-    size_t m_pos;
+    std::size_t m_pos;
 
     char peek() const;
     char peekNext() const;

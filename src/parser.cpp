@@ -5,10 +5,16 @@
 
 #include "error.hpp"
 
-Parser::Parser(std::vector<Token> tokens) : m_tokens(tokens), m_pos(0) {}
+Parser::Parser(std::vector<Token> tokens) : m_tokens(std::move(tokens)), m_pos(0) {}
     
 std::unique_ptr<Node> Parser::parse() {
-    return parseStatement();
+    std::unique_ptr<Node> ast = parseStatement();
+
+    if (peek().type != TokenType::End) {
+        throw CalcError("Invalid syntax", peek().position);
+    }
+
+    return ast;
 }
 
 std::unique_ptr<Node> Parser::parseStatement() {
@@ -22,10 +28,7 @@ std::unique_ptr<Node> Parser::parseAssignment() {
     Token identifier = advance();
     advance();
     
-    std::unique_ptr<AssignNode> node = std::make_unique<AssignNode>(identifier);
-    node->child = parseStatement();
-
-    return node;
+    return std::make_unique<AssignNode>(identifier, parseStatement());
 }
 
 std::unique_ptr<Node> Parser::parseExpression() {
@@ -36,11 +39,7 @@ std::unique_ptr<Node> Parser::parseExpression() {
 
         std::unique_ptr<Node> right = parseTerm();
 
-        std::unique_ptr<BinaryNode> node = std::make_unique<BinaryNode>(operation);
-        node->left = std::move(left);
-        node->right = std::move(right);
-
-        left = std::move(node);
+        left = std::make_unique<BinaryNode>(operation, std::move(left), std::move(right));
     }
 
     return left;
@@ -54,11 +53,7 @@ std::unique_ptr<Node> Parser::parseTerm() {
 
         std::unique_ptr<Node> right = parseUnary();
 
-        std::unique_ptr<BinaryNode> node = std::make_unique<BinaryNode>(operation);
-        node->left = std::move(left);
-        node->right = std::move(right);
-
-        left = std::move(node);
+        left = std::make_unique<BinaryNode>(operation, std::move(left), std::move(right));
     }
 
     return left;
@@ -68,10 +63,7 @@ std::unique_ptr<Node> Parser::parseUnary() {
     if (currentIs(TokenType::Plus) || currentIs(TokenType::Minus)) {
         Token operation = advance();
 
-        std::unique_ptr<UnaryNode> node = std::make_unique<UnaryNode>(operation);
-        node->child = parseUnary();
-
-        return node;
+        return std::make_unique<UnaryNode>(operation, parsePrimary());
     }
     return parsePower();
 }
@@ -84,11 +76,7 @@ std::unique_ptr<Node> Parser::parsePower() {
 
         std::unique_ptr<Node> right = parseUnary();
 
-        std::unique_ptr<BinaryNode> node = std::make_unique<BinaryNode>(operation);
-        node->left = std::move(left);
-        node->right = std::move(right);
-        
-        return node;
+        return std::make_unique<BinaryNode>(operation, std::move(left), std::move(right));
     }
 
     return left;
@@ -120,9 +108,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
             }
             advance();
 
-            std::unique_ptr<CallNode> node = std::make_unique<CallNode>(identifier);
-            node->children = std::move(args);
-            return node;
+            return std::make_unique<CallNode>(identifier, std::move(args));
         }
 
         return std::make_unique<VariableNode>(identifier);

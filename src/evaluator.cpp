@@ -3,6 +3,7 @@
 #include <optional>
 #include <cmath>
 #include <string>
+#include <format>
 
 #include "error.hpp"
 #include "builtin.hpp"
@@ -10,11 +11,11 @@
 Evaluator::Evaluator(std::unique_ptr<Node> ast, Environment& env)
     : m_ast(std::move(ast)), m_env(env) {}
 
-double Evaluator::evaluate() {
+double Evaluator::evaluate() const {
     return evaluateNode(m_ast.get());
 }
 
-double Evaluator::evaluateNode(const Node* node) {
+double Evaluator::evaluateNode(const Node* node) const {
     if (auto* numberNode = dynamic_cast<const NumberNode*>(node)) {
         return evaluateNumber(numberNode);
     }
@@ -38,36 +39,36 @@ double Evaluator::evaluateNode(const Node* node) {
     }
 }
 
-double Evaluator::evaluateNumber(const NumberNode* node) {
-    return node->value.value;
+double Evaluator::evaluateNumber(const NumberNode* node) const {
+    return node->tok.value;
 }
 
-double Evaluator::evaluateVariable(const VariableNode* node) {
-    std::optional<double> val = m_env.get(node->identifier.text);
+double Evaluator::evaluateVariable(const VariableNode* node) const {
+    std::optional<double> val = m_env.get(node->tok.text);
     if (!val) {
-        throw CalcError("Undefined variable: " + node->identifier.text, node->identifier.position);
+        throw CalcError(std::format("Undefined variable: {}", node->tok.text), node->tok.position);
     }
     return *val;
 }
 
-double Evaluator::evaluateUnary(const UnaryNode* node) {
+double Evaluator::evaluateUnary(const UnaryNode* node) const {
     double operand = evaluateNode(node->child.get());
 
-    if (node->operation.text == "+") {
+    if (node->tok.text == "+") {
         return operand;
     }
-    else if (node->operation.text == "-") {
+    else if (node->tok.text == "-") {
         return -operand;
     }
     else {
-        throw CalcError("Unknown unary operator: " + node->operation.text, node->operation.position);
+        throw CalcError(std::format("Unknown unary operator: {}", node->tok.text), node->tok.position);
     }
 }
 
-double Evaluator::evaluateBinary(const BinaryNode* node) {
+double Evaluator::evaluateBinary(const BinaryNode* node) const {
     double left = evaluateNode(node->left.get());
     double right = evaluateNode(node->right.get());
-    const std::string& op = node->operation.text;
+    const std::string& op = node->tok.text;
 
     if (op == "+") {
         return left + right;
@@ -80,13 +81,13 @@ double Evaluator::evaluateBinary(const BinaryNode* node) {
     }
     else if (op == "/") {
         if (right == 0.0) {
-            throw CalcError("Division by zero", node->operation.position);
+            throw CalcError("Division by zero", node->tok.position);
         }
         return left / right;
     }
     else if (op == "%") {
         if (right == 0.0) {
-            throw CalcError("Modulo by zero", node->operation.position);
+            throw CalcError("Modulo by zero", node->tok.position);
         }
         return std::fmod(left, right);
     }
@@ -94,15 +95,15 @@ double Evaluator::evaluateBinary(const BinaryNode* node) {
         return std::pow(left, right);
     }
     else {
-        throw CalcError("Unknown binary operator: " + op, node->operation.position);
+        throw CalcError(std::format("Unknown binary operator: {}", op), node->tok.position);
     }
 }
 
-double Evaluator::evaluateAssign(const AssignNode* node) {
-    const std::string& identifier = node->identifier.text;
+double Evaluator::evaluateAssign(const AssignNode* node) const {
+    const std::string& identifier = node->tok.text;
 
     if (m_env.isConstant(identifier)) {
-        throw CalcError(identifier + " is a constant and cannot be assigned", node->identifier.position);
+        throw CalcError(std::format("{} is a constant and cannot be assigned", identifier), node->tok.position);
     }
 
     double value = evaluateNode(node->child.get());
@@ -110,23 +111,23 @@ double Evaluator::evaluateAssign(const AssignNode* node) {
     return value;
 }
 
-double Evaluator::evaluateCall(const CallNode* node) {
-    const std::string& funcName = node->function.text;
+double Evaluator::evaluateCall(const CallNode* node) const {
+    const std::string& name = node->tok.text;
 
     std::vector<double> args;
     for (auto& node : node->children) {
         args.push_back(evaluateNode(node.get()));
     }
 
-    const Builtin* function = findBuiltin(funcName);
+    const Builtin* function = findBuiltin(name);
     if (!function) {
-        throw CalcError(funcName + " function is undefined", node->function.position);
+        throw CalcError(std::format("{} function is undefined", name), node->tok.position);
     }
     if (args.size() < function->minArgs) {
-        throw CalcError(funcName + " expects at least " + std::to_string(function->minArgs) + " args, got " + std::to_string(args.size()), node->function.position);
+        throw CalcError(std::format("{} expects at least {} args, got {}", name, function->minArgs, args.size()), node->tok.position);
     }
     if (args.size() > function->maxArgs && function->maxArgs != -1) {
-        throw CalcError(funcName + " expects at most " + std::to_string(function->maxArgs) + " args, got " + std::to_string(args.size()), node->function.position);
+        throw CalcError(std::format("{} expects at most {} args, got {}", name, function->maxArgs, args.size()), node->tok.position);
     }
 
     return function->func(args);

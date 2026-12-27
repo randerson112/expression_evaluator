@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <charconv>
+#include <cstddef>
 
 Lexer::Lexer(std::string input) : m_src(input), m_pos(0) {}
 
@@ -63,7 +64,7 @@ Token Lexer::scanNumber() {
 
     auto [ptr, ec] = std::from_chars(start, end, value);
     
-    size_t consumed = ptr - start;
+    std::size_t consumed = ptr - start;
     std::string slice = m_src.substr(m_pos, consumed);
     m_pos += consumed;
 
@@ -72,7 +73,7 @@ Token Lexer::scanNumber() {
 
 Token Lexer::scanIdentifier() {
     std::string id;
-    size_t start = m_pos;
+    std::size_t start = m_pos;
 
     while (isAlphaNum(peek()) || peek() == '_') {
         id += advance();
