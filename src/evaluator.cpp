@@ -119,7 +119,7 @@ double Evaluator::evaluateCall(const CallNode* node) const {
         args.push_back(evaluateNode(node.get()));
     }
 
-    const Builtin* function = findBuiltin(name);
+    const Builtin* function = m_env.findBuiltin(name);
     if (!function) {
         throw CalcError(std::format("{} function is undefined", name), node->tok.position);
     }
